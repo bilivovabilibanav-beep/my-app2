@@ -1,268 +1,11 @@
-<!DOCTYPE html>
+ <!DOCTYPE html>
 <html lang="ru">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>Владимир — визитка</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
-  <style>
-    :root {
-      --bg: #0f172a;
-      --bg-card: rgba(30, 41, 59, 0.85);
-      --bg-soft: rgba(51, 65, 85, 0.55);
-      --text: #f8fafc;
-      --text-muted: #94a3b8;
-      --accent: #38bdf8;
-      --accent-2: #818cf8;
-      --border: rgba(148, 163, 184, 0.18);
-      --danger: #f87171;
-      --radius: 16px;
-      --safe-bottom: env(safe-area-inset-bottom, 0px);
-      --safe-top: env(safe-area-inset-top, 0px);
-    }
-    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-    html, body {
-      margin: 0; padding: 0; width: 100%; height: 100%;
-      background: var(--bg); color: var(--text);
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      overflow: hidden;
-    }
-    #particles {
-      position: fixed; inset: 0; width: 100%; height: 100%;
-      z-index: 0; pointer-events: none;
-    }
-    .app {
-      position: relative; z-index: 1;
-      display: flex; flex-direction: column;
-      width: 100%; height: 100dvh; max-height: 100dvh;
-      padding-top: var(--safe-top);
-    }
-    .header {
-      flex: 0 0 auto; padding: 14px 16px 10px;
-      display: flex; align-items: center; justify-content: space-between; gap: 10px;
-      background: linear-gradient(to bottom, rgba(15,23,42,.95), rgba(15,23,42,.65));
-      backdrop-filter: blur(10px);
-      border-bottom: 1px solid var(--border);
-    }
-    .profile-mini { display: flex; align-items: center; gap: 12px; min-width: 0; }
-    .avatar {
-      width: 48px; height: 48px; border-radius: 50%;
-      background: linear-gradient(135deg, var(--accent), var(--accent-2));
-      display: grid; place-items: center;
-      font-weight: 800; font-size: 18px; color: #0f172a; flex: 0 0 auto;
-      box-shadow: 0 4px 16px rgba(56,189,248,.25);
-    }
-    .profile-title { min-width: 0; }
-    .profile-title h1 {
-      margin: 0; font-size: 17px; line-height: 1.2;
-      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-    }
-    .profile-title p {
-      margin: 2px 0 0; font-size: 12px; color: var(--text-muted);
-      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-    }
-    .header-actions { display: flex; gap: 8px; flex: 0 0 auto; }
-    .icon-btn {
-      border: 1px solid var(--border); background: var(--bg-soft); color: var(--text);
-      width: 42px; height: 42px; border-radius: 12px; font-size: 18px;
-      display: grid; place-items: center; cursor: pointer;
-      transition: transform .12s ease, background .2s;
-    }
-    .icon-btn:active { transform: scale(.94); background: rgba(56,189,248,.2); }
-    .tabs {
-      flex: 0 0 auto; display: flex; gap: 8px; padding: 10px 16px;
-      overflow-x: auto; scrollbar-width: none;
-      background: rgba(15,23,42,.55); border-bottom: 1px solid var(--border);
-    }
-    .tabs::-webkit-scrollbar { display: none; }
-    .tab-btn {
-      flex: 0 0 auto; border: 1px solid var(--border); background: var(--bg-soft);
-      color: var(--text-muted); padding: 9px 14px; border-radius: 999px;
-      font-size: 13px; font-weight: 600; cursor: pointer; white-space: nowrap;
-      transition: all .2s;
-    }
-    .tab-btn.active {
-      background: linear-gradient(135deg, var(--accent), var(--accent-2));
-      color: #0f172a; border-color: transparent;
-    }
-    .content {
-      flex: 1 1 auto; min-height: 0; overflow-y: auto;
-      -webkit-overflow-scrolling: touch;
-      padding: 16px 16px calc(24px + var(--safe-bottom));
-    }
-    .card {
-      background: var(--bg-card); border: 1px solid var(--border);
-      border-radius: var(--radius); padding: 16px; margin-bottom: 14px;
-      backdrop-filter: blur(8px);
-    }
-    .bio { font-size: 14px; line-height: 1.55; color: #cbd5e1; margin: 0; }
-    .section-title {
-      font-size: 13px; text-transform: uppercase; letter-spacing: .08em;
-      color: var(--accent); margin: 0 0 10px; font-weight: 700;
-    }
-    .list-item {
-      background: var(--bg-card); border: 1px solid var(--border);
-      border-radius: var(--radius); padding: 14px 16px; margin-bottom: 12px;
-    }
-    .list-item h3 { margin: 0 0 6px; font-size: 15px; }
-    .list-item p { margin: 0; font-size: 13px; line-height: 1.5; color: var(--text-muted); }
-    .item-footer {
-      margin-top: 10px; display: flex; align-items: center;
-      justify-content: space-between; gap: 10px;
-    }
-    .badge {
-      font-size: 12px; padding: 4px 10px; border-radius: 999px;
-      background: rgba(56,189,248,.15); color: var(--accent); font-weight: 600;
-    }
-    .link-btn {
-      display: inline-block; text-decoration: none;
-      background: linear-gradient(135deg, var(--accent), var(--accent-2));
-      color: #0f172a; font-weight: 700; font-size: 12px;
-      padding: 8px 12px; border-radius: 10px;
-    }
-    .skills-wrap { display: flex; flex-wrap: wrap; gap: 8px; }
-    .skill-chip {
-      padding: 8px 12px; border-radius: 999px;
-      background: var(--bg-card); border: 1px solid var(--border);
-      font-size: 13px; color: var(--text);
-    }
-    .skill-chip span { color: var(--accent); font-size: 11px; margin-left: 6px; font-weight: 700; }
-    .empty { text-align: center; color: var(--text-muted); font-size: 14px; padding: 32px 12px; }
-    .channel-card {
-      display: flex; align-items: center; gap: 12px;
-      text-decoration: none; color: inherit;
-      background: var(--bg-card); border: 1px solid var(--border);
-      border-radius: var(--radius); padding: 14px; margin-bottom: 14px;
-      backdrop-filter: blur(8px);
-      transition: transform .12s ease, border-color .2s;
-    }
-    .channel-card:active { transform: scale(.98); border-color: var(--accent); }
-    .channel-avatar {
-      width: 56px; height: 56px; border-radius: 50%;
-      object-fit: cover; flex: 0 0 auto;
-      border: 2px solid var(--accent); background: var(--bg-soft);
-    }
-    .channel-info { min-width: 0; }
-    .channel-info h3 { margin: 0 0 4px; font-size: 15px; }
-    .channel-info p { margin: 0 0 8px; font-size: 13px; color: var(--text-muted); line-height: 1.4; }
-    .contact-card {
-      display: flex; align-items: center; justify-content: space-between;
-      gap: 10px; background: var(--bg-card); border: 1px solid var(--border);
-      border-radius: var(--radius); padding: 14px 16px; margin-bottom: 14px;
-    }
-    .contact-card h3 { margin: 0 0 4px; font-size: 15px; }
-    .contact-card p { margin: 0; font-size: 13px; color: var(--text-muted); }
-    .photo-grid {
-      display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
-      gap: 10px;
-    }
-    .photo-card {
-      position: relative; background: var(--bg-card);
-      border: 1px solid var(--border); border-radius: 14px; overflow: hidden;
-    }
-    .photo-card.pinned { border-color: var(--accent); }
-    .photo-card img {
-      width: 100%; height: 120px; object-fit: cover; display: block;
-    }
-    .photo-caption {
-      padding: 8px; font-size: 12px; color: var(--text-muted); line-height: 1.3;
-    }
-    .pinned-badge {
-      position: absolute; top: 6px; left: 6px;
-      background: var(--accent); color: #0f172a;
-      font-size: 10px; font-weight: 800; padding: 2px 6px; border-radius: 999px;
-    }
-    .editor {
-      position: fixed; inset: 0; z-index: 50; background: var(--bg);
-      display: none; flex-direction: column; padding-top: var(--safe-top);
-    }
-    .editor.open { display: flex; }
-    .editor-header {
-      flex: 0 0 auto; padding: 14px 16px;
-      display: flex; align-items: center; justify-content: space-between;
-      border-bottom: 1px solid var(--border); background: #0f172a;
-    }
-    .editor-header h2 { margin: 0; font-size: 17px; }
-    .editor-body {
-      flex: 1 1 auto; min-height: 0; overflow-y: auto;
-      -webkit-overflow-scrolling: touch;
-      padding: 16px 16px calc(32px + var(--safe-bottom));
-    }
-    .field { margin-bottom: 14px; }
-    .field label {
-      display: block; font-size: 12px; color: var(--text-muted);
-      margin-bottom: 6px; font-weight: 600;
-    }
-    .field input, .field textarea {
-      width: 100%; background: #1e293b; border: 1px solid var(--border);
-      border-radius: 12px; color: var(--text); padding: 11px 12px;
-      font-size: 14px; font-family: inherit; outline: none;
-    }
-    .field textarea { min-height: 76px; resize: vertical; }
-    .field input:focus, .field textarea:focus { border-color: var(--accent); }
-    .editor-actions { display: flex; flex-wrap: wrap; gap: 8px; margin: 16px 0; }
-    .btn {
-      border: none; border-radius: 12px; padding: 11px 14px;
-      font-size: 13px; font-weight: 700; cursor: pointer; font-family: inherit;
-      transition: transform .1s ease;
-    }
-    .btn:active { transform: scale(.97); }
-    .btn-primary {
-      background: linear-gradient(135deg, var(--accent), var(--accent-2));
-      color: #0f172a; flex: 1 1 auto;
-    }
-    .btn-secondary {
-      background: var(--bg-soft); color: var(--text);
-      border: 1px solid var(--border);
-    }
-    .btn-danger {
-      background: rgba(248,113,113,.15); color: var(--danger);
-      border: 1px solid rgba(248,113,113,.35);
-    }
-    .editor-item {
-      background: var(--bg-card); border: 1px solid var(--border);
-      border-radius: 14px; padding: 12px; margin-bottom: 12px;
-    }
-    .editor-item-head {
-      display: flex; justify-content: space-between; align-items: center;
-      margin-bottom: 8px; font-size: 12px; color: var(--text-muted); font-weight: 700;
-    }
-    .remove-btn {
-      background: transparent; border: none; color: var(--danger);
-      font-size: 12px; font-weight: 700; cursor: pointer; padding: 4px 6px;
-    }
-    .checkbox-row {
-      display: flex; align-items: center; gap: 8px;
-      font-size: 13px; color: var(--text); cursor: pointer;
-    }
-    .checkbox-row input { width: auto; }
-    .export-box {
-      width: 100%; min-height: 180px; background: #020617; color: #7dd3fc;
-      border: 1px solid var(--border); border-radius: 12px; padding: 12px;
-      font-size: 12px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      margin-top: 10px;
-    }
-    .modal {
-      position: fixed; inset: 0; z-index: 80; background: rgba(0,0,0,.7);
-      display: none; align-items: center; justify-content: center; padding: 16px;
-    }
-    .modal.open { display: flex; }
-    .modal-box {
-      width: 100%; max-width: 420px; max-height: 90vh; overflow-y: auto;
-      background: #1e293b; border: 1px solid var(--border);
-      border-radius: 16px; padding: 16px;
-    }
-    .modal-box h2 { margin: 0 0 12px; font-size: 17px; }
-    .toast {
-      position: fixed; left: 50%; bottom: calc(20px + var(--safe-bottom));
-      transform: translateX(-50%) translateY(20px);
-      background: rgba(15,23,42,.96); border: 1px solid var(--accent);
-      color: var(--text); padding: 10px 16px; border-radius: 999px;
-      font-size: 13px; font-weight: 600; opacity: 0; pointer-events: none;
-      transition: all .25s ease; z-index: 100; white-space: nowrap;
-    }
-    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
-  </style>
+  <link rel="stylesheet" href="./style.css" />
 </head>
 <body>
   <canvas id="particles"></canvas>
@@ -277,8 +20,8 @@
         </div>
       </div>
       <div class="header-actions">
-        <button class="icon-btn" id="openContactBtn" title="Написать" aria-label="Написать">✉️</button>
-        <button class="icon-btn" id="openEditorBtn" title="Редактор" aria-label="Редактор">⚙️</button>
+        <button class="icon-btn" id="openContactBtn" title="Написать">✉️</button>
+        <button class="icon-btn" id="openEditorBtn" title="Редактор">⚙️</button>
       </div>
     </header>
 
@@ -292,38 +35,37 @@
     <main class="content" id="content"></main>
   </div>
 
-  <!-- Редактор -->
   <section class="editor" id="editor">
     <div class="editor-header">
       <h2>Редактор профиля</h2>
-      <button class="icon-btn" id="closeEditorBtn" aria-label="Закрыть">✕</button>
+      <button class="icon-btn" id="closeEditorBtn">✕</button>
     </div>
     <div class="editor-body">
       <div class="field"><label>Имя</label><input id="editName" type="text" /></div>
-      <div class="field"><label>Роль / заголовок</label><input id="editRole" type="text" /></div>
+      <div class="field"><label>Роль</label><input id="editRole" type="text" /></div>
       <div class="field"><label>О себе</label><textarea id="editBio"></textarea></div>
-      <div class="field"><label>Твой Telegram username (без @)</label><input id="editUsername" type="text" /></div>
-      <div class="field"><label>Контакт для запросов (username без @)</label><input id="editContactUsername" type="text" /></div>
+      <div class="field"><label>Твой username (без @)</label><input id="editUsername" type="text" /></div>
+      <div class="field"><label>Контакт для запросов (без @)</label><input id="editContactUsername" type="text" /></div>
 
       <h3 class="section-title" style="margin-top:18px;">Канал</h3>
-      <div class="field"><label>Ссылка на канал</label><input id="editChannel" type="url" placeholder="https://t.me/..." /></div>
+      <div class="field"><label>Ссылка на канал</label><input id="editChannel" type="url" /></div>
       <div class="field"><label>Название канала</label><input id="editChannelTitle" type="text" /></div>
       <div class="field"><label>Описание канала</label><input id="editChannelDesc" type="text" /></div>
-      <div class="field"><label>Аватар канала (URL или ./channel.jpg)</label><input id="editChannelAvatar" type="text" /></div>
+      <div class="field"><label>Аватар канала</label><input id="editChannelAvatar" type="text" /></div>
 
       <h3 class="section-title" style="margin-top:18px;">Чем занимаюсь</h3>
       <div id="activitiesEditor"></div>
-      <button class="btn btn-secondary" id="addActivityBtn" style="width:100%;">+ Добавить занятие</button>
+      <button class="btn btn-secondary" id="addActivityBtn" style="width:100%;">+ Добавить</button>
 
       <h3 class="section-title" style="margin-top:18px;">Мои продукты</h3>
       <div id="productsEditor"></div>
-      <button class="btn btn-secondary" id="addProductBtn" style="width:100%;">+ Добавить продукт</button>
+      <button class="btn btn-secondary" id="addProductBtn" style="width:100%;">+ Добавить</button>
 
       <h3 class="section-title" style="margin-top:18px;">Фото</h3>
       <div id="photosEditor"></div>
-      <button class="btn btn-secondary" id="addPhotoBtn" style="width:100%;">+ Добавить фото</button>
+      <button class="btn btn-secondary" id="addPhotoBtn" style="width:100%;">+ Добавить</button>
 
-      <h3 class="section-title" style="margin-top:18px;">Навыки (строка «Название: 90%, ...»)</h3>
+      <h3 class="section-title" style="margin-top:18px;">Навыки</h3>
       <div class="field"><textarea id="editSkills"></textarea></div>
 
       <div class="editor-actions">
@@ -333,19 +75,17 @@
       </div>
 
       <div class="field" id="exportWrap" style="display:none;">
-        <label>Готовый DEFAULT_DATA — скопируй и замени блок в коде</label>
         <textarea class="export-box" id="exportArea" readonly></textarea>
         <button class="btn btn-primary" id="copyExportBtn" style="width:100%; margin-top:8px;">Скопировать</button>
       </div>
     </div>
   </section>
 
-  <!-- Модалка запроса переписки -->
   <div class="modal" id="contactModal">
     <div class="modal-box">
       <h2>Запрос на переписку</h2>
       <div class="field"><label>Ваше имя</label><input id="reqName" type="text" /></div>
-      <div class="field"><label>Контакт (Telegram / телефон)</label><input id="reqContact" type="text" /></div>
+      <div class="field"><label>Контакт</label><input id="reqContact" type="text" /></div>
       <div class="field"><label>Сообщение</label><textarea id="reqMessage"></textarea></div>
       <div class="editor-actions" style="margin-bottom:0;">
         <button class="btn btn-primary" id="sendRequestBtn">Отправить</button>
@@ -356,109 +96,702 @@
 
   <div class="toast" id="toast"></div>
 
-  <script>
-    // ================= DEFAULT_DATA =================
-    const DEFAULT_DATA = {
-      name: "Владимир",
-      role: "Привоз вещей из Китая",
-      bio: "Мне 18 лет. Занимаюсь привозом вещей из Китая: одежда, гаджеты, аксессуары. Люблю игры.",
-      username: "zoooooom2",
-      contactUsername: "zoooooom2",
-      channel: "https://t.me/zoooooom2",
-      channelTitle: "Мой Telegram-канал",
-      channelDesc: "Заказы из Китая, новинки и обновления",
-      channelAvatar: "./channel.jpg",
-      activities: [
-        { title: "Привоз вещей из Китая", description: "Помогаю заказать и привезти товары из Китая: подбор, выкуп, проверка качества, доставка." },
-        { title: "Игры", description: "Люблю игры, слежу за новинками, иногда играю со зрителями." }
-      ],
-      products: [
-        { title: "Заказ товаров из Китая", description: "Подбор товара, выкуп, проверка и доставка.", price: "по запросу", link: "https://t.me/zoooooom2" },
-        { title: "Игровые аксессуары", description: "Привоз игровых девайсов и аксессуаров из Китая.", price: "от 500 ₽", link: "https://t.me/zoooooom2" }
-      ],
-      photos: [
-        { url: "https://picsum.photos/seed/china1/600/400", caption: "Пример фото товара", pinned: true },
-        { url: "https://picsum.photos/seed/china2/600/400", caption: "Упаковка и отправка", pinned: false }
-      ],
-      skills: [
-        { name: "Поиск товаров в Китае", level: "95%" },
-        { name: "Проверка качества", level: "90%" },
-        { name: "Логистика и доставка", level: "85%" },
-        { name: "Игры", level: "80%" }
-      ]
-    };
+  <script src="./config.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>
+:root {
+  --bg: #0f172a;
+  --bg-card: rgba(30, 41, 59, 0.85);
+  --bg-soft: rgba(51, 65, 85, 0.55);
+  --text: #f8fafc;
+  --text-muted: #94a3b8;
+  --accent: #38bdf8;
+  --accent-2: #818cf8;
+  --border: rgba(148, 163, 184, 0.18);
+  --danger: #f87171;
+  --radius: 16px;
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-top: env(safe-area-inset-top, 0px);
+}
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body {
+  margin: 0; padding: 0; width: 100%; height: 100%;
+  background: var(--bg); color: var(--text);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  overflow: hidden;
+}
+#particles {
+  position: fixed; inset: 0; width: 100%; height: 100%;
+  z-index: 0; pointer-events: none;
+}
+.app {
+  position: relative; z-index: 1;
+  display: flex; flex-direction: column;
+  width: 100%; height: 100dvh; max-height: 100dvh;
+  padding-top: var(--safe-top);
+}
+.header {
+  flex: 0 0 auto; padding: 14px 16px 10px;
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  background: linear-gradient(to bottom, rgba(15,23,42,.95), rgba(15,23,42,.65));
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--border);
+}
+.profile-mini { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.avatar {
+  width: 48px; height: 48px; border-radius: 50%;
+  background: linear-gradient(135deg, var(--accent), var(--accent-2));
+  display: grid; place-items: center;
+  font-weight: 800; font-size: 18px; color: #0f172a; flex: 0 0 auto;
+  box-shadow: 0 4px 16px rgba(56,189,248,.25);
+}
+.profile-title { min-width: 0; }
+.profile-title h1 {
+  margin: 0; font-size: 17px; line-height: 1.2;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.profile-title p {
+  margin: 2px 0 0; font-size: 12px; color: var(--text-muted);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.header-actions { display: flex; gap: 8px; flex: 0 0 auto; }
+.icon-btn {
+  border: 1px solid var(--border); background: var(--bg-soft); color: var(--text);
+  width: 42px; height: 42px; border-radius: 12px; font-size: 18px;
+  display: grid; place-items: center; cursor: pointer;
+  transition: transform .12s ease, background .2s;
+}
+.icon-btn:active { transform: scale(.94); background: rgba(56,189,248,.2); }
+.tabs {
+  flex: 0 0 auto; display: flex; gap: 8px; padding: 10px 16px;
+  overflow-x: auto; scrollbar-width: none;
+  background: rgba(15,23,42,.55); border-bottom: 1px solid var(--border);
+}
+.tabs::-webkit-scrollbar { display: none; }
+.tab-btn {
+  flex: 0 0 auto; border: 1px solid var(--border); background: var(--bg-soft);
+  color: var(--text-muted); padding: 9px 14px; border-radius: 999px;
+  font-size: 13px; font-weight: 600; cursor: pointer; white-space: nowrap;
+  transition: all .2s;
+}
+.tab-btn.active {
+  background: linear-gradient(135deg, var(--accent), var(--accent-2));
+  color: #0f172a; border-color: transparent;
+}
+.content {
+  flex: 1 1 auto; min-height: 0; overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  padding: 16px 16px calc(24px + var(--safe-bottom));
+}
+.card {
+  background: var(--bg-card); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 16px; margin-bottom: 14px;
+}
+.bio { font-size: 14px; line-height: 1.55; color: #cbd5e1; margin: 0; }
+.section-title {
+  font-size: 13px; text-transform: uppercase; letter-spacing: .08em;
+  color: var(--accent); margin: 0 0 10px; font-weight: 700;
+}
+.list-item {
+  background: var(--bg-card); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 14px 16px; margin-bottom: 12px;
+}
+.list-item h3 { margin: 0 0 6px; font-size: 15px; }
+.list-item p { margin: 0; font-size: 13px; line-height: 1.5; color: var(--text-muted); }
+.item-footer {
+  margin-top: 10px; display: flex; align-items: center;
+  justify-content: space-between; gap: 10px;
+}
+.badge {
+  font-size: 12px; padding: 4px 10px; border-radius: 999px;
+  background: rgba(56,189,248,.15); color: var(--accent); font-weight: 600;
+}
+.link-btn {
+  display: inline-block; text-decoration: none;
+  background: linear-gradient(135deg, var(--accent), var(--accent-2));
+  color: #0f172a; font-weight: 700; font-size: 12px;
+  padding: 8px 12px; border-radius: 10px;
+}
+.skills-wrap { display: flex; flex-wrap: wrap; gap: 8px; }
+.skill-chip {
+  padding: 8px 12px; border-radius: 999px;
+  background: var(--bg-card); border: 1px solid var(--border);
+  font-size: 13px; color: var(--text);
+}
+.skill-chip span { color: var(--accent); font-size: 11px; margin-left: 6px; font-weight: 700; }
+.empty { text-align: center; color: var(--text-muted); font-size: 14px; padding: 32px 12px; }
+.channel-card {
+  display: flex; align-items: center; gap: 12px;
+  text-decoration: none; color: inherit;
+  background: var(--bg-card); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 14px; margin-bottom: 14px;
+  transition: transform .12s ease, border-color .2s;
+}
+.channel-card:active { transform: scale(.98); border-color: var(--accent); }
+.channel-avatar {
+  width: 56px; height: 56px; border-radius: 50%;
+  object-fit: cover; flex: 0 0 auto;
+  border: 2px solid var(--accent); background: var(--bg-soft);
+}
+.channel-info { min-width: 0; }
+.channel-info h3 { margin: 0 0 4px; font-size: 15px; }
+.channel-info p { margin: 0 0 8px; font-size: 13px; color: var(--text-muted); line-height: 1.4; }
+.contact-card {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 10px; background: var(--bg-card); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 14px 16px; margin-bottom: 14px;
+}
+.contact-card h3 { margin: 0 0 4px; font-size: 15px; }
+.contact-card p { margin: 0; font-size: 13px; color: var(--text-muted); }
+.photo-grid {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: 10px;
+}
+.photo-card {
+  position: relative; background: var(--bg-card);
+  border: 1px solid var(--border); border-radius: 14px; overflow: hidden;
+}
+.photo-card.pinned { border-color: var(--accent); }
+.photo-card img { width: 100%; height: 120px; object-fit: cover; display: block; }
+.photo-caption { padding: 8px; font-size: 12px; color: var(--text-muted); line-height: 1.3; }
+.pinned-badge {
+  position: absolute; top: 6px; left: 6px;
+  background: var(--accent); color: #0f172a;
+  font-size: 10px; font-weight: 800; padding: 2px 6px; border-radius: 999px;
+}
+.editor {
+  position: fixed; inset: 0; z-index: 50; background: var(--bg);
+  display: none; flex-direction: column; padding-top: var(--safe-top);
+}
+.editor.open { display: flex; }
+.editor-header {
+  flex: 0 0 auto; padding: 14px 16px;
+  display: flex; align-items: center; justify-content: space-between;
+  border-bottom: 1px solid var(--border); background: #0f172a;
+}
+.editor-header h2 { margin: 0; font-size: 17px; }
+.editor-body {
+  flex: 1 1 auto; min-height: 0; overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  padding: 16px 16px calc(32px + var(--safe-bottom));
+}
+.field { margin-bottom: 14px; }
+.field label { display: block; font-size: 12px; color: var(--text-muted); margin-bottom: 6px; font-weight: 600; }
+.field input, .field textarea {
+  width: 100%; background: #1e293b; border: 1px solid var(--border);
+  border-radius: 12px; color: var(--text); padding: 11px 12px;
+  font-size: 14px; font-family: inherit; outline: none;
+}
+.field textarea { min-height: 76px; resize: vertical; }
+.editor-actions { display: flex; flex-wrap: wrap; gap: 8px; margin: 16px 0; }
+.btn {
+  border: none; border-radius: 12px; padding: 11px 14px;
+  font-size: 13px; font-weight: 700; cursor: pointer; font-family: inherit;
+}
+.btn:active { transform: scale(.97); }
+.btn-primary {
+  background: linear-gradient(135deg, var(--accent), var(--accent-2));
+  color: #0f172a; flex: 1 1 auto;
+}
+.btn-secondary { background: var(--bg-soft); color: var(--text); border: 1px solid var(--border); }
+.btn-danger { background: rgba(248,113,113,.15); color: var(--danger); border: 1px solid rgba(248,113,113,.35); }
+.editor-item {
+  background: var(--bg-card); border: 1px solid var(--border);
+  border-radius: 14px; padding: 12px; margin-bottom: 12px;
+}
+.editor-item-head {
+  display: flex; justify-content: space-between; align-items: center;
+  margin-bottom: 8px; font-size: 12px; color: var(--text-muted); font-weight: 700;
+}
+.remove-btn { background: transparent; border: none; color: var(--danger); font-size: 12px; font-weight: 700; cursor: pointer; padding: 4px 6px; }
+.checkbox-row { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--text); cursor: pointer; }
+.checkbox-row input { width: auto; }
+.export-box {
+  width: 100%; min-height: 180px; background: #020617; color: #7dd3fc;
+  border: 1px solid var(--border); border-radius: 12px; padding: 12px;
+  font-size: 12px; font-family: monospace; margin-top: 10px;
+}
+.modal {
+  position: fixed; inset: 0; z-index: 80; background: rgba(0,0,0,.7);
+  display: none; align-items: center; justify-content: center; padding: 16px;
+}
+.modal.open { display: flex; }
+.modal-box {
+  width: 100%; max-width: 420px; max-height: 90vh; overflow-y: auto;
+  background: #1e293b; border: 1px solid var(--border);
+  border-radius: 16px; padding: 16px;
+}
+.modal-box h2 { margin: 0 0 12px; font-size: 17px; }
+.toast {
+  position: fixed; left: 50%; bottom: calc(20px + var(--safe-bottom));
+  transform: translateX(-50%) translateY(20px);
+  background: rgba(15,23,42,.96); border: 1px solid var(--accent);
+  color: var(--text); padding: 10px 16px; border-radius: 999px;
+  font-size: 13px; font-weight: 600; opacity: 0; pointer-events: none;
+  transition: all .25s ease; z-index: 100; white-space: nowrap;
+}
+.toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+const DEFAULT_DATA = {
+  name: "Владимир",
+  role: "Привоз вещей из Китая",
+  bio: "Мне 18 лет. Занимаюсь привозом вещей из Китая: одежда, гаджеты, аксессуары. Люблю игры.",
+  username: "zoooooom2",
+  contactUsername: "zoooooom2",
+  channel: "https://t.me/zoooooom2",
+  channelTitle: "Мой Telegram-канал",
+  channelDesc: "Заказы из Китая, новинки и обновления",
+  channelAvatar: "./channel.jpg",
+  activities: [
+    { title: "Привоз вещей из Китая", description: "Помогаю заказать и привезти товары из Китая: подбор, выкуп, проверка качества, доставка." },
+    { title: "Игры", description: "Люблю игры, слежу за новинками, иногда играю со зрителями." }
+  ],
+  products: [
+    { title: "Заказ товаров из Китая", description: "Подбор товара, выкуп, проверка и доставка.", price: "по запросу", link: "https://t.me/zoooooom2" },
+    { title: "Игровые аксессуары", description: "Привоз игровых девайсов и аксессуаров из Китая.", price: "от 500 ₽", link: "https://t.me/zoooooom2" }
+  ],
+  photos: [
+    { url: "https://picsum.photos/seed/china1/600/400", caption: "Пример фото товара", pinned: true },
+    { url: "https://picsum.photos/seed/china2/600/400", caption: "Упаковка и отправка", pinned: false }
+  ],
+  skills: [
+    { name: "Поиск товаров в Китае", level: "95%" },
+    { name: "Проверка качества", level: "90%" },
+    { name: "Логистика и доставка", level: "85%" },
+    { name: "Игры", level: "80%" }
+  ]
+};
+const STORAGE_KEY = "tg_visit_card_v5";
+const tg = (window.Telegram && window.Telegram.WebApp) ? window.Telegram.WebApp : null;
 
-    const STORAGE_KEY = "tg_visit_card_v4";
+function initTelegram() {
+  if (!tg) return;
+  try {
+    tg.ready();
+    tg.expand();
+    if (typeof tg.disableVerticalSwipes === "function") tg.disableVerticalSwipes();
+    if (tg.setHeaderColor) tg.setHeaderColor("#0f172a");
+    if (tg.setBackgroundColor) tg.setBackgroundColor("#0f172a");
+  } catch (e) {}
+}
 
-    // ================= TELEGRAM =================
-    const tg = (window.Telegram && window.Telegram.WebApp) ? window.Telegram.WebApp : null;
+function haptic(type = "light") {
+  try { if (tg && tg.HapticFeedback) tg.HapticFeedback.impactOccurred(type); } catch (e) {}
+}
 
-    function initTelegram() {
-      if (!tg) return;
-      try {
-        tg.ready();
-        tg.expand();
-        if (typeof tg.disableVerticalSwipes === "function") tg.disableVerticalSwipes();
-        if (tg.setHeaderColor) tg.setHeaderColor("#0f172a");
-        if (tg.setBackgroundColor) tg.setBackgroundColor("#0f172a");
-      } catch (e) { console.warn("TG init:", e); }
+function openTgLink(url) {
+  try {
+    if (tg && typeof tg.openTelegramLink === "function" && url.includes("t.me")) {
+      tg.openTelegramLink(url); return;
     }
+    if (tg && typeof tg.openLink === "function") { tg.openLink(url); return; }
+    window.open(url, "_blank");
+  } catch (e) { window.open(url, "_blank"); }
+}
 
-    function haptic(type = "light") {
-      try { if (tg && tg.HapticFeedback) tg.HapticFeedback.impactOccurred(type); } catch (e) {}
+let state = loadData();
+let activeTab = "activities";
+
+function clone(obj) { return JSON.parse(JSON.stringify(obj)); }
+
+function loadData() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) return mergeData(JSON.parse(raw));
+  } catch (e) {}
+  return clone(DEFAULT_DATA);
+}
+
+function mergeData(src) {
+  const base = clone(DEFAULT_DATA);
+  const out = clone(base);
+  ["name","role","bio","username","contactUsername","channel","channelTitle","channelDesc","channelAvatar"]
+    .forEach(k => { if (typeof src[k] === "string") out[k] = src[k]; });
+  ["activities","products","photos","skills"].forEach(k => {
+    if (Array.isArray(src[k])) out[k] = src[k];
+  });
+  return out;
+}
+
+function saveToStorage() {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+}
+
+const contentEl = document.getElementById("content");
+const headerNameEl = document.getElementById("headerName");
+const headerRoleEl = document.getElementById("headerRole");
+const avatarEl = document.getElementById("avatar");
+
+function escapeHtml(str) {
+  return String(str ?? "")
+    .replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")
+    .replace(/"/g,"&quot;").replace(/'/g,"&#039;");
+}
+
+function renderHeader() {
+  headerNameEl.textContent = state.name || "Без имени";
+  headerRoleEl.textContent = state.role || "";
+  avatarEl.textContent = ((state.name || "В").trim().charAt(0) || "В").toUpperCase();
+}
+
+function renderContent() {
+  renderHeader();
+  let html = "";
+
+  if (activeTab === "activities") {
+    html += `<div class="card"><p class="bio">${escapeHtml(state.bio)}</p></div>`;
+    html += `
+      <div class="contact-card">
+        <div>
+          <h3>Есть вопрос или заказ?</h3>
+          <p>Оставь запрос на переписку</p>
+        </div>
+        <button class="btn btn-primary" onclick="openContactModal()">Написать</button>
+      </div>`;
+    if (state.channel) {
+      html += `
+        <a class="channel-card" href="${escapeHtml(state.channel)}"
+           onclick="openTgLink('${escapeHtml(state.channel)}'); return false;">
+          <img class="channel-avatar" src="${escapeHtml(state.channelAvatar || './channel.jpg')}"
+               alt="Канал" onerror="this.style.display='none'" />
+          <div class="channel-info">
+            <h3>${escapeHtml(state.channelTitle || 'Мой Telegram-канал')}</h3>
+            <p>${escapeHtml(state.channelDesc || 'Нажми, чтобы подписаться')}</p>
+            <span class="badge">Открыть канал</span>
+          </div>
+        </a>`;
     }
-
-    function openTgLink(url) {
-      try {
-        if (tg && typeof tg.openTelegramLink === "function" && url.includes("t.me")) {
-          tg.openTelegramLink(url); return;
-        }
-        if (tg && typeof tg.openLink === "function") { tg.openLink(url); return; }
-        window.open(url, "_blank");
-      } catch (e) { window.open(url, "_blank"); }
+    if (state.activities.length) {
+      html += state.activities.map(item => `
+        <div class="list-item">
+          <h3>${escapeHtml(item.title)}</h3>
+          <p>${escapeHtml(item.description)}</p>
+        </div>`).join("");
+    } else {
+      html += `<div class="empty">Пока нет записей.</div>`;
     }
+  }
 
-    // ================= STATE =================
-    let state = loadData();
-    let activeTab = "activities";
-
-    function clone(obj) { return JSON.parse(JSON.stringify(obj)); }
-
-    function loadData() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (raw) return mergeData(JSON.parse(raw));
-      } catch (e) {}
-      return clone(DEFAULT_DATA);
+  if (activeTab === "products") {
+    if (state.products.length) {
+      html += state.products.map(item => `
+        <div class="list-item">
+          <h3>${escapeHtml(item.title)}</h3>
+          <p>${escapeHtml(item.description)}</p>
+          <div class="item-footer">
+            ${item.price ? `<span class="badge">${escapeHtml(item.price)}</span>` : "<span></span>"}
+            ${item.link ? `<a class="link-btn" href="${escapeHtml(item.link)}" onclick="openTgLink('${escapeHtml(item.link)}'); return false;">Открыть</a>` : ""}
+          </div>
+        </div>`).join("");
+    } else {
+      html += `<div class="empty">Продуктов пока нет.</div>`;
     }
+  }
 
-    function mergeData(src) {
-      const base = clone(DEFAULT_DATA);
-      const out = clone(base);
-      ["name","role","bio","username","contactUsername","channel","channelTitle","channelDesc","channelAvatar"]
-        .forEach(k => { if (typeof src[k] === "string") out[k] = src[k]; });
-      ["activities","products","photos","skills"].forEach(k => {
-        if (Array.isArray(src[k])) out[k] = src[k];
-      });
-      return out;
+  if (activeTab === "photos") {
+    const list = state.photos.filter(p => p && p.url);
+    const sorted = [...list].sort((a,b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0));
+    if (sorted.length) {
+      html += `<div class="photo-grid">` + sorted.map(p => `
+        <div class="photo-card ${p.pinned ? 'pinned' : ''}">
+          ${p.pinned ? '<span class="pinned-badge">📌 Закреплено</span>' : ''}
+          <img src="${escapeHtml(p.url)}" alt="" onerror="this.style.display='none'" />
+          ${p.caption ? `<div class="photo-caption">${escapeHtml(p.caption)}</div>` : ''}
+        </div>`).join("") + `</div>`;
+    } else {
+      html += `<div class="empty">Фото пока нет.</div>`;
     }
+  }
 
-    function saveToStorage() {
-      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+  if (activeTab === "skills") {
+    if (state.skills.length) {
+      html += `<div class="card"><div class="skills-wrap">${
+        state.skills.map(s => `
+          <div class="skill-chip">
+            ${escapeHtml(s.name)}
+            ${s.level ? `<span>${escapeHtml(s.level)}</span>` : ""}
+          </div>`).join("")
+      }</div></div>`;
+    } else {
+      html += `<div class="empty">Навыки не указаны.</div>`;
     }
+  }
+  contentEl.innerHTML = html;
+}
 
-    // ================= RENDER =================
-    const contentEl = document.getElementById("content");
-    const headerNameEl = document.getElementById("headerName");
-    const headerRoleEl = document.getElementById("headerRole");
-    const avatarEl = document.getElementById("avatar");
+document.getElementById("tabs").addEventListener("click", (e) => {
+  const btn = e.target.closest(".tab-btn");
+  if (!btn) return;
+  activeTab = btn.dataset.tab;
+  document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b === btn));
+  haptic("light");
+  renderContent();
+  contentEl.scrollTop = 0;
+});
 
-    function escapeHtml(str) {
-      return String(str ?? "")
-        .replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")
-        .replace(/"/g,"&quot;").replace(/'/g,"&#039;");
-    }
+const editorEl = document.getElementById("editor");
+const editName = document.getElementById("editName");
+const editRole = document.getElementById("editRole");
+const editBio = document.getElementById("editBio");
+const editUsername = document.getElementById("editUsername");
+const editContactUsername = document.getElementById("editContactUsername");
+const editChannel = document.getElementById("editChannel");
+const editChannelTitle = document.getElementById("editChannelTitle");
+const editChannelDesc = document.getElementById("editChannelDesc");
+const editChannelAvatar = document.getElementById("editChannelAvatar");
+const editSkills = document.getElementById("editSkills");
+const activitiesEditor = document.getElementById("activitiesEditor");
+const productsEditor = document.getElementById("productsEditor");
+const photosEditor = document.getElementById("photosEditor");
+const exportWrap = document.getElementById("exportWrap");
+const exportArea = document.getElementById("exportArea");
 
-    function renderHeader() {
-      headerNameEl.textContent = state.name || "Без имени";
-      headerR
+const fieldMap = {
+  editName: "name", editRole: "role", editBio: "bio",
+  editUsername: "username", editContactUsername: "contactUsername",
+  editChannel: "channel", editChannelTitle: "channelTitle",
+  editChannelDesc: "channelDesc", editChannelAvatar: "channelAvatar"
+};
+
+function openEditor() {
+  editName.value = state.name || "";
+  editRole.value = state.role || "";
+  editBio.value = state.bio || "";
+  editUsername.value = state.username || "";
+  editContactUsername.value = state.contactUsername || "";
+  editChannel.value = state.channel || "";
+  editChannelTitle.value = state.channelTitle || "";
+  editChannelDesc.value = state.channelDesc || "";
+  editChannelAvatar.value = state.channelAvatar || "";
+  editSkills.value = state.skills.map(s => s.level ? `${s.name}: ${s.level}` : s.name).join(", ");
+  renderActivitiesEditor();
+  renderProductsEditor();
+  renderPhotosEditor();
+  exportWrap.style.display = "none";
+  editorEl.classList.add("open");
+  haptic("medium");
+}
+
+function closeEditor() { editorEl.classList.remove("open"); haptic("light"); }
+
+function renderActivitiesEditor() {
+  activitiesEditor.innerHTML = state.activities.map((item, idx) => `
+    <div class="editor-item">
+      <div class="editor-item-head">
+        <span>Занятие #${idx + 1}</span>
+        <button class="remove-btn" data-remove="activity" data-index="${idx}">Удалить</button>
+      </div>
+      <div class="field"><label>Заголовок</label><input type="text" data-field="title" data-index="${idx}" value="${escapeHtml(item.title)}" /></div>
+      <div class="field" style="margin-bottom:0;"><label>Описание</label><textarea data-field="description" data-index="${idx}">${escapeHtml(item.description)}</textarea></div>
+    </div>`).join("");
+}
+
+function renderProductsEditor() {
+  productsEditor.innerHTML = state.products.map((item, idx) => `
+    <div class="editor-item">
+      <div class="editor-item-head">
+        <span>Продукт #${idx + 1}</span>
+        <button class="remove-btn" data-remove="product" data-index="${idx}">Удалить</button>
+      </div>
+      <div class="field"><label>Название</label><input type="text" data-field="title" data-index="${idx}" value="${escapeHtml(item.title)}" /></div>
+      <div class="field"><label>Описание</label><textarea data-field="description" data-index="${idx}">${escapeHtml(item.description)}</textarea></div>
+      <div class="field"><label>Цена</label><input type="text" data-field="price" data-index="${idx}" value="${escapeHtml(item.price || "")}" /></div>
+      <div class="field" style="margin-bottom:0;"><label>Ссылка</label><input type="url" data-field="link" data-index="${idx}" value="${escapeHtml(item.link || "")}" /></div>
+    </div>`).join("");
+}
+
+function renderPhotosEditor() {
+  photosEditor.innerHTML = state.photos.map((p, idx) => `
+    <div class="editor-item">
+      <div class="editor-item-head">
+        <span>Фото #${idx + 1}</span>
+        <button class="remove-btn" data-remove="photo" data-index="${idx}">Удалить</button>
+      </div>
+      <div class="field"><label>URL фото</label><input type="url" data-photo-field="url" data-index="${idx}" value="${escapeHtml(p.url || "")}" /></div>
+      <div class="field"><label>Подпись</label><input type="text" data-photo-field="caption" data-index="${idx}" value="${escapeHtml(p.caption || "")}" /></div>
+      <label class="checkbox-row">
+        <input type="checkbox" data-photo-field="pinned" data-index="${idx}" ${p.pinned ? "checked" : ""} />
+        Закрепить
+      </label>
+    </div>`).join("");
+}
+
+editorEl.addEventListener("input", (e) => {
+  const t = e.target;
+  if (fieldMap[t.id]) { state[fieldMap[t.id]] = t.value; return; }
+  const idx = Number(t.dataset.index);
+  const field = t.dataset.field;
+  if (field && !Number.isNaN(idx)) {
+    const parent = t.closest(".editor-item");
+    const type = parent && parent.parentElement === activitiesEditor ? "activities"
+               : parent && parent.parentElement === productsEditor ? "products" : null;
+    if (type && state[type][idx]) state[type][idx][field] = t.value;
+    return;
+  }
+  const pField = t.dataset.photoField;
+  if (pField && !Number.isNaN(idx) && state.photos[idx]) {
+    if (pField === "pinned") state.photos[idx].pinned = t.checked;
+    else state.photos[idx][pField] = t.value;
+  }
+});
+
+editorEl.addEventListener("click", (e) => {
+  const removeBtn = e.target.closest("[data-remove]");
+  if (!removeBtn) return;
+  const type = removeBtn.dataset.remove;
+  const idx = Number(removeBtn.dataset.index);
+  if (type === "activity") { state.activities.splice(idx, 1); renderActivitiesEditor(); }
+  else if (type === "product") { state.products.splice(idx, 1); renderProductsEditor(); }
+  else if (type === "photo") { state.photos.splice(idx, 1); renderPhotosEditor(); }
+  haptic("light");
+});
+
+document.getElementById("addActivityBtn").addEventListener("click", () => {
+  state.activities.push({ title: "Новое занятие", description: "Описание" });
+  renderActivitiesEditor(); haptic("light");
+});
+document.getElementById("addProductBtn").addEventListener("click", () => {
+  state.products.push({ title: "Новый продукт", description: "Описание", price: "", link: "" });
+  renderProductsEditor(); haptic("light");
+});
+document.getElementById("addPhotoBtn").addEventListener("click", () => {
+  state.photos.push({ url: "", caption: "", pinned: false });
+  renderPhotosEditor(); haptic("light");
+});
+
+function parseSkills(text) {
+  return text.split(",").map(s => s.trim()).filter(Boolean).map(item => {
+    const parts = item.split(":");
+    if (parts.length >= 2) return { name: parts[0].trim(), level: parts.slice(1).join(":").trim() };
+    return { name: item, level: "" };
+  });
+}
+
+document.getElementById("saveBtn").addEventListener("click", () => {
+  state.skills = parseSkills(editSkills.value);
+  saveToStorage();
+  renderContent();
+  showToast("Сохранено");
+  haptic("medium");
+});
+
+document.getElementById("exportBtn").addEventListener("click", () => {
+  state.skills = parseSkills(editSkills.value);
+  exportArea.value = "const DEFAULT_DATA = " + JSON.stringify(state, null, 2) + ";";
+  exportWrap.style.display = "block";
+  haptic("light");
+});
+
+document.getElementById("copyExportBtn").addEventListener("click", async () => {
+  try {
+    await navigator.clipboard.writeText(exportArea.value);
+    showToast("Скопировано");
+  } catch (e) {
+    exportArea.select();
+    document.execCommand("copy");
+    showToast("Скопировано");
+  }
+});
+
+document.getElementById("resetBtn").addEventListener("click", () => {
+  state = clone(DEFAULT_DATA);
+  saveToStorage();
+  openEditor();
+  renderContent();
+  showToast("Сброс");
+});
+
+document.getElementById("openEditorBtn").addEventListener("click", openEditor);
+document.getElementById("closeEditorBtn").addEventListener("click", closeEditor);
+
+const contactModal = document.getElementById("contactModal");
+const reqName = document.getElementById("reqName");
+const reqContact = document.getElementById("reqContact");
+const reqMessage = document.getElementById("reqMessage");
+
+function openContactModal() {
+  reqName.value = ""; reqContact.value = ""; reqMessage.value = "";
+  contactModal.classList.add("open");
+  haptic("medium");
+}
+window.openContactModal = openContactModal;
+
+document.getElementById("openContactBtn").addEventListener("click", openContactModal);
+document.getElementById("cancelRequestBtn").addEventListener("click", () => contactModal.classList.remove("open"));
+contactModal.addEventListener("click", (e) => { if (e.target === contactModal) contactModal.classList.remove("open"); });
+
+document.getElementById("sendRequestBtn").addEventListener("click", () => {
+  const name = reqName.value.trim();
+  const contact = reqContact.value.trim();
+  const msg = reqMessage.value.trim();
+  if (!name || !contact || !msg) { showToast("Заполни все поля"); return; }
+  const target = (state.contactUsername || state.username || "").replace(/^@/, "");
+  const text = `Запрос на переписку\nИмя: ${name}\nКонтакт: ${contact}\nСообщение: ${msg}`;
+  openTgLink(`https://t.me/${target}?text=${encodeURIComponent(text)}`);
+  contactModal.classList.remove("open");
+  showToast("Открываю чат...");
+});
+
+const toastEl = document.getElementById("toast");
+let toastTimer = null;
+function showToast(msg) {
+  toastEl.textContent = msg;
+  toastEl.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => toastEl.classList.remove("show"), 2500);
+}
+
+const canvas = document.getElementById("particles");
+const ctx = canvas.getContext("2d");
+let particles = [];
+let rafId = null;
+
+function resizeCanvas() {
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  canvas.width = Math.floor(window.innerWidth * dpr);
+  canvas.height = Math.floor(window.innerHeight * dpr);
+  canvas.style.width = window.innerWidth + "px";
+  canvas.style.height = window.innerHeight + "px";
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+}
+
+function createParticles() {
+  const count = Math.min(45, Math.max(18, Math.floor(window.innerWidth / 14)));
+  particles = Array.from({ length: count }, () => ({
+    x: Math.random() * window.innerWidth,
+    y: Math.random() * window.innerHeight,
+    r: Math.random() * 2.2 + 1,
+    vx: (Math.random() - 0.5) * 0.35,
+    vy: (Math.random() - 0.5) * 0.35,
+    alpha: Math.random() * 0.5 + 0.2
+  }));
+}
+
+function drawParticles() {
+  ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+  for (const p of particles) {
+    p.x += p.vx; p.y += p.vy;
+    if (p.x < 0) p.x = window.innerWidth;
+    if (p.x > window.innerWidth) p.x = 0;
+    if (p.y < 0) p.y = window.innerHeight;
+    if (p.y > window.innerHeight) p.y = 0;
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+    ctx.fillStyle = `rgba(56,189,248,${p.alpha})`;
+    ctx.fill();
+  }
+  rafId = requestAnimationFrame(drawParticles);
+}
+
+function initParticles() {
+  resizeCanvas(); createParticles();
+  if (rafId) cancelAnimationFrame(rafId);
+  drawParticles();
+}
+
+window.addEventListener("resize", () => { resizeCanvas(); createParticles(); });
+
+initTelegram();
+initParticles();
+renderContent();
+      
