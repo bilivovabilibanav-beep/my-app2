@@ -2,230 +2,463 @@
 <html lang="ru">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Обо мне | Telegram Mini App</title>
-  <script src="https://telegram.org"></script>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Владимир — визитка</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <style>
     :root {
-      --bg-color: #0b0f19;
-      --card-bg: rgba(255, 255, 255, 0.05);
-      --card-border: rgba(255, 255, 255, 0.12);
-      --text-main: #f8fafc;
+      --bg: #0f172a;
+      --bg-card: rgba(30, 41, 59, 0.85);
+      --bg-soft: rgba(51, 65, 85, 0.55);
+      --text: #f8fafc;
       --text-muted: #94a3b8;
-      --accent-1: #38bdf8;
+      --accent: #38bdf8;
       --accent-2: #818cf8;
-      --accent-glow: rgba(56, 189, 248, 0.35);
+      --border: rgba(148, 163, 184, 0.18);
+      --danger: #f87171;
+      --radius: 16px;
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+      --safe-top: env(safe-area-inset-top, 0px);
     }
-
-    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
-
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
-      background-color: var(--bg-color);
-      color: var(--text-main);
-      min-height: 100vh;
-      overflow-x: hidden;
-      padding: 20px 16px 50px;
-      position: relative;
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0; padding: 0; width: 100%; height: 100%;
+      background: var(--bg); color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      overflow: hidden;
     }
-
-    #bg-canvas { position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; }
-
-    .glow-orb {
-      position: fixed; border-radius: 50%; filter: blur(80px); z-index: 0; opacity: 0.45;
-      animation: floatOrb 10s ease-in-out infinite alternate; pointer-events: none;
+    #particles {
+      position: fixed; inset: 0; width: 100%; height: 100%;
+      z-index: 0; pointer-events: none;
     }
-    .orb-1 { width: 240px; height: 240px; background: var(--accent-1); top: -60px; left: -60px; }
-    .orb-2 { width: 280px; height: 280px; background: var(--accent-2); bottom: -80px; right: -80px; animation-delay: -5s; }
-
-    @keyframes floatOrb {
-      0% { transform: translate(0, 0) scale(1); }
-      100% { transform: translate(30px, 40px) scale(1.15); }
+    .app {
+      position: relative; z-index: 1;
+      display: flex; flex-direction: column;
+      width: 100%; height: 100dvh; max-height: 100dvh;
+      padding-top: var(--safe-top);
     }
-
-    .container { position: relative; z-index: 1; max-width: 480px; margin: 0 auto; }
-
-    /* Шапка профиля */
-    .profile-header { text-align: center; margin-bottom: 22px; animation: fadeUp 0.6s ease forwards; position: relative; }
-
-    .edit-toggle {
-      position: absolute; top: 0; right: 0;
-      background: rgba(255,255,255,0.08); border: 1px solid var(--card-border);
-      color: var(--text-muted); border-radius: 10px; padding: 6px 10px; font-size: 12px; cursor: pointer;
+    .header {
+      flex: 0 0 auto; padding: 14px 16px 10px;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      background: linear-gradient(to bottom, rgba(15,23,42,.95), rgba(15,23,42,.65));
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
     }
-
-    .avatar-ring {
-      width: 96px; height: 96px; margin: 0 auto 12px; border-radius: 50%; padding: 3px;
-      background: linear-gradient(135deg, var(--accent-1), var(--accent-2));
-      box-shadow: 0 0 25px var(--accent-glow);
+    .profile-mini { display: flex; align-items: center; gap: 12px; min-width: 0; }
+    .avatar {
+      width: 48px; height: 48px; border-radius: 50%;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      display: grid; place-items: center;
+      font-weight: 800; font-size: 18px; color: #0f172a; flex: 0 0 auto;
+      box-shadow: 0 4px 16px rgba(56,189,248,.25);
     }
-
-    .avatar-inner {
-      width: 100%; height: 100%; border-radius: 50%; background: #131b2e;
-      display: flex; align-items: center; justify-content: center;
-      font-size: 36px; font-weight: 700; overflow: hidden;
+    .profile-title { min-width: 0; }
+    .profile-title h1 {
+      margin: 0; font-size: 17px; line-height: 1.2;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
     }
-
-    .avatar-inner img { width: 100%; height: 100%; object-fit: cover; }
-
-    .name { font-size: 24px; font-weight: 800; margin-bottom: 4px; }
-    .tagline { font-size: 14px; color: var(--accent-1); font-weight: 500; }
-
-    /* Табы */
+    .profile-title p {
+      margin: 2px 0 0; font-size: 12px; color: var(--text-muted);
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .header-actions { display: flex; gap: 8px; flex: 0 0 auto; }
+    .icon-btn {
+      border: 1px solid var(--border); background: var(--bg-soft); color: var(--text);
+      width: 42px; height: 42px; border-radius: 12px; font-size: 18px;
+      display: grid; place-items: center; cursor: pointer;
+      transition: transform .12s ease, background .2s;
+    }
+    .icon-btn:active { transform: scale(.94); background: rgba(56,189,248,.2); }
     .tabs {
-      display: flex; background: rgba(255, 255, 255, 0.04); border: 1px solid var(--card-border);
-      border-radius: 14px; padding: 4px; margin-bottom: 18px; backdrop-filter: blur(12px);
+      flex: 0 0 auto; display: flex; gap: 8px; padding: 10px 16px;
+      overflow-x: auto; scrollbar-width: none;
+      background: rgba(15,23,42,.55); border-bottom: 1px solid var(--border);
     }
-
+    .tabs::-webkit-scrollbar { display: none; }
     .tab-btn {
-      flex: 1; padding: 10px 6px; border: none; background: transparent;
-      color: var(--text-muted); font-size: 13px; font-weight: 600; border-radius: 10px; cursor: pointer; transition: 0.25s;
+      flex: 0 0 auto; border: 1px solid var(--border); background: var(--bg-soft);
+      color: var(--text-muted); padding: 9px 14px; border-radius: 999px;
+      font-size: 13px; font-weight: 600; cursor: pointer; white-space: nowrap;
+      transition: all .2s;
     }
-
     .tab-btn.active {
-      background: linear-gradient(135deg, var(--accent-1), var(--accent-2));
-      color: #0b0f19; box-shadow: 0 4px 15px var(--accent-glow);
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #0f172a; border-color: transparent;
     }
-
-    .tab-content { display: none; animation: fadeScale 0.35s ease forwards; }
-    .tab-content.active { display: block; }
-
-    @keyframes fadeUp { from { opacity: 0; transform: translateY(15px); } to { opacity: 1; transform: translateY(0); } }
-    @keyframes fadeScale { from { opacity: 0; transform: scale(0.97); } to { opacity: 1; transform: scale(1); } }
-
-    /* Карточки */
+    .content {
+      flex: 1 1 auto; min-height: 0; overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      padding: 16px 16px calc(24px + var(--safe-bottom));
+    }
     .card {
-      background: var(--card-bg); border: 1px solid var(--card-border);
-      border-radius: 18px; padding: 16px; margin-bottom: 14px; backdrop-filter: blur(14px);
+      background: var(--bg-card); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 16px; margin-bottom: 14px;
+      backdrop-filter: blur(8px);
     }
-
-    .card-img {
-      width: 100%; height: 150px; object-fit: cover; border-radius: 12px;
-      margin-bottom: 12px; border: 1px solid rgba(255,255,255,0.08);
+    .bio { font-size: 14px; line-height: 1.55; color: #cbd5e1; margin: 0; }
+    .section-title {
+      font-size: 13px; text-transform: uppercase; letter-spacing: .08em;
+      color: var(--accent); margin: 0 0 10px; font-weight: 700;
     }
-
-    .card-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; gap: 8px; }
-    .card-title { font-size: 16px; font-weight: 700; }
+    .list-item {
+      background: var(--bg-card); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 14px 16px; margin-bottom: 12px;
+    }
+    .list-item h3 { margin: 0 0 6px; font-size: 15px; }
+    .list-item p { margin: 0; font-size: 13px; line-height: 1.5; color: var(--text-muted); }
+    .item-footer {
+      margin-top: 10px; display: flex; align-items: center;
+      justify-content: space-between; gap: 10px;
+    }
     .badge {
-      font-size: 11px; font-weight: 600; padding: 3px 8px; border-radius: 20px; white-space: nowrap;
-      background: rgba(56, 189, 248, 0.15); color: var(--accent-1); border: 1px solid rgba(56, 189, 248, 0.3);
+      font-size: 12px; padding: 4px 10px; border-radius: 999px;
+      background: rgba(56,189,248,.15); color: var(--accent); font-weight: 600;
     }
-    .card-desc { font-size: 13.5px; line-height: 1.5; color: var(--text-muted); }
-
-    .skills-wrap { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+    .link-btn {
+      display: inline-block; text-decoration: none;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #0f172a; font-weight: 700; font-size: 12px;
+      padding: 8px 12px; border-radius: 10px;
+    }
+    .skills-wrap { display: flex; flex-wrap: wrap; gap: 8px; }
     .skill-chip {
-      font-size: 12px; padding: 6px 12px; border-radius: 10px;
-      background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(255, 255, 255, 0.08);
+      padding: 8px 12px; border-radius: 999px;
+      background: var(--bg-card); border: 1px solid var(--border);
+      font-size: 13px; color: var(--text);
     }
-
-    .cta-btn {
-      width: 100%; margin-top: 12px; padding: 14px; border: none; border-radius: 14px;
-      background: linear-gradient(135deg, var(--accent-1), var(--accent-2));
-      color: #0b0f19; font-size: 15px; font-weight: 700; cursor: pointer;
-      box-shadow: 0 6px 20px var(--accent-glow);
+    .skill-chip span { color: var(--accent); font-size: 11px; margin-left: 6px; font-weight: 700; }
+    .empty { text-align: center; color: var(--text-muted); font-size: 14px; padding: 32px 12px; }
+    .channel-card {
+      display: flex; align-items: center; gap: 12px;
+      text-decoration: none; color: inherit;
+      background: var(--bg-card); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 14px; margin-bottom: 14px;
+      backdrop-filter: blur(8px);
+      transition: transform .12s ease, border-color .2s;
     }
-
-    /* Панель редактирования */
-    .editor-panel { display: none; }
-    .editor-panel.open { display: block; }
-    .input-group { margin-bottom: 12px; }
-    .input-group label { display: block; font-size: 12px; color: var(--text-muted); margin-bottom: 4px; }
-    .input-group input, .input-group textarea {
-      width: 100%; padding: 10px; border-radius: 10px; border: 1px solid var(--card-border);
-      background: rgba(0,0,0,0.35); color: #fff; font-size: 13px; font-family: inherit;
+    .channel-card:active { transform: scale(.98); border-color: var(--accent); }
+    .channel-avatar {
+      width: 56px; height: 56px; border-radius: 50%;
+      object-fit: cover; flex: 0 0 auto;
+      border: 2px solid var(--accent); background: var(--bg-soft);
+    }
+    .channel-info { min-width: 0; }
+    .channel-info h3 { margin: 0 0 4px; font-size: 15px; }
+    .channel-info p { margin: 0 0 8px; font-size: 13px; color: var(--text-muted); line-height: 1.4; }
+    .contact-card {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 10px; background: var(--bg-card); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 14px 16px; margin-bottom: 14px;
+    }
+    .contact-card h3 { margin: 0 0 4px; font-size: 15px; }
+    .contact-card p { margin: 0; font-size: 13px; color: var(--text-muted); }
+    .photo-grid {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+      gap: 10px;
+    }
+    .photo-card {
+      position: relative; background: var(--bg-card);
+      border: 1px solid var(--border); border-radius: 14px; overflow: hidden;
+    }
+    .photo-card.pinned { border-color: var(--accent); }
+    .photo-card img {
+      width: 100%; height: 120px; object-fit: cover; display: block;
+    }
+    .photo-caption {
+      padding: 8px; font-size: 12px; color: var(--text-muted); line-height: 1.3;
+    }
+    .pinned-badge {
+      position: absolute; top: 6px; left: 6px;
+      background: var(--accent); color: #0f172a;
+      font-size: 10px; font-weight: 800; padding: 2px 6px; border-radius: 999px;
+    }
+    .editor {
+      position: fixed; inset: 0; z-index: 50; background: var(--bg);
+      display: none; flex-direction: column; padding-top: var(--safe-top);
+    }
+    .editor.open { display: flex; }
+    .editor-header {
+      flex: 0 0 auto; padding: 14px 16px;
+      display: flex; align-items: center; justify-content: space-between;
+      border-bottom: 1px solid var(--border); background: #0f172a;
+    }
+    .editor-header h2 { margin: 0; font-size: 17px; }
+    .editor-body {
+      flex: 1 1 auto; min-height: 0; overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      padding: 16px 16px calc(32px + var(--safe-bottom));
+    }
+    .field { margin-bottom: 14px; }
+    .field label {
+      display: block; font-size: 12px; color: var(--text-muted);
+      margin-bottom: 6px; font-weight: 600;
+    }
+    .field input, .field textarea {
+      width: 100%; background: #1e293b; border: 1px solid var(--border);
+      border-radius: 12px; color: var(--text); padding: 11px 12px;
+      font-size: 14px; font-family: inherit; outline: none;
+    }
+    .field textarea { min-height: 76px; resize: vertical; }
+    .field input:focus, .field textarea:focus { border-color: var(--accent); }
+    .editor-actions { display: flex; flex-wrap: wrap; gap: 8px; margin: 16px 0; }
+    .btn {
+      border: none; border-radius: 12px; padding: 11px 14px;
+      font-size: 13px; font-weight: 700; cursor: pointer; font-family: inherit;
+      transition: transform .1s ease;
+    }
+    .btn:active { transform: scale(.97); }
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #0f172a; flex: 1 1 auto;
     }
     .btn-secondary {
-      width: 100%; padding: 11px; border-radius: 12px; border: 1px solid var(--accent-1);
-      background: rgba(56, 189, 248, 0.12); color: var(--accent-1); font-weight: 600; cursor: pointer; margin-top: 8px;
+      background: var(--bg-soft); color: var(--text);
+      border: 1px solid var(--border);
     }
+    .btn-danger {
+      background: rgba(248,113,113,.15); color: var(--danger);
+      border: 1px solid rgba(248,113,113,.35);
+    }
+    .editor-item {
+      background: var(--bg-card); border: 1px solid var(--border);
+      border-radius: 14px; padding: 12px; margin-bottom: 12px;
+    }
+    .editor-item-head {
+      display: flex; justify-content: space-between; align-items: center;
+      margin-bottom: 8px; font-size: 12px; color: var(--text-muted); font-weight: 700;
+    }
+    .remove-btn {
+      background: transparent; border: none; color: var(--danger);
+      font-size: 12px; font-weight: 700; cursor: pointer; padding: 4px 6px;
+    }
+    .checkbox-row {
+      display: flex; align-items: center; gap: 8px;
+      font-size: 13px; color: var(--text); cursor: pointer;
+    }
+    .checkbox-row input { width: auto; }
+    .export-box {
+      width: 100%; min-height: 180px; background: #020617; color: #7dd3fc;
+      border: 1px solid var(--border); border-radius: 12px; padding: 12px;
+      font-size: 12px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      margin-top: 10px;
+    }
+    .modal {
+      position: fixed; inset: 0; z-index: 80; background: rgba(0,0,0,.7);
+      display: none; align-items: center; justify-content: center; padding: 16px;
+    }
+    .modal.open { display: flex; }
+    .modal-box {
+      width: 100%; max-width: 420px; max-height: 90vh; overflow-y: auto;
+      background: #1e293b; border: 1px solid var(--border);
+      border-radius: 16px; padding: 16px;
+    }
+    .modal-box h2 { margin: 0 0 12px; font-size: 17px; }
+    .toast {
+      position: fixed; left: 50%; bottom: calc(20px + var(--safe-bottom));
+      transform: translateX(-50%) translateY(20px);
+      background: rgba(15,23,42,.96); border: 1px solid var(--accent);
+      color: var(--text); padding: 10px 16px; border-radius: 999px;
+      font-size: 13px; font-weight: 600; opacity: 0; pointer-events: none;
+      transition: all .25s ease; z-index: 100; white-space: nowrap;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
   </style>
 </head>
 <body>
-  <div class="glow-orb orb-1"></div>
-  <div class="glow-orb orb-2"></div>
-  <canvas id="bg-canvas"></canvas>
+  <canvas id="particles"></canvas>
 
-  <div class="container">
-    <!-- Шапка -->
-    <div class="profile-header">
-      <button class="edit-toggle" onclick="toggleEditor()">✏️ Ред.</button>
-      <div class="avatar-ring">
-        <div class="avatar-inner" id="avatar-box">В</div>
-      </div>
-      <h1 class="name" id="user-name">Владимир</h1>
-      <p class="tagline" id="user-tagline">Разработка • Автомобили • Цифровые продукты</p>
-    </div>
-
-    <!-- Режим редактора (скрыт по умолчанию) -->
-    <div id="editor-panel" class="card editor-panel">
-      <div class="card-header"><div class="card-title">⚙️ Настройка профиля и базы</div></div>
-      <div class="input-group">
-        <label>Имя</label>
-        <input type="text" id="edit-name" />
-      </div>
-      <div class="input-group">
-        <label>Подзаголовок (слоган)</label>
-        <input type="text" id="edit-tagline" />
-      </div>
-      <div class="input-group">
-        <label>Фото аватара (файл с устройства или ссылка)</label>
-        <input type="file" id="edit-avatar-file" accept="image/*" onchange="handleAvatarUpload(event)" />
-      </div>
-      <div class="input-group">
-        <label>Ваш @username в Telegram (без @)</label>
-        <input type="text" id="edit-telegram" placeholder="например: durov" />
-      </div>
-      <hr style="border-color: rgba(255,255,255,0.1); margin: 14px 0;">
-      <div class="card-title" style="margin-bottom: 8px;">➕ Добавить новый продукт</div>
-      <div class="input-group">
-        <label>Название продукта</label>
-        <input type="text" id="new-prod-title" placeholder="Например: Сайт-визитка" />
-      </div>
-      <div class="input-group">
-        <label>Бейдж (метка)</label>
-        <input type="text" id="new-prod-badge" placeholder="Например: Новинка" />
-      </div>
-      <div class="input-group">
-        <label>Описание</label>
-        <textarea id="new-prod-desc" rows="2" placeholder="Краткое описание проекта..."></textarea>
-      </div>
-      <div class="input-group">
-        <label>Картинка продукта (необязательно)</label>
-        <input type="file" id="new-prod-img" accept="image/*" />
-      </div>
-      <button class="btn-secondary" onclick="addProduct()">+ Добавить продукт в список</button>
-      <button class="cta-btn" onclick="saveAndCloseEditor()">Сохранить локально</button>
-      <button class="btn-secondary" onclick="exportCodeData()">📋 Скопировать код базы для GitHub</button>
-    </div>
-
-    <!-- Основной интерфейс -->
-    <div id="main-view">
-      <div class="tabs">
-        <button class="tab-btn active" onclick="switchTab('about', this)">Чем занимаюсь</button>
-        <button class="tab-btn" onclick="switchTab('products', this)">Мои продукты</button>
-        <button class="tab-btn" onclick="switchTab('stack', this)">Навыки</button>
-      </div>
-
-      <div id="tab-about" class="tab-content active"></div>
-      <div id="tab-products" class="tab-content"></div>
-
-      <div id="tab-stack" class="tab-content">
-        <div class="card">
-          <div class="card-header"><div class="card-title">🛠 Технологии и инструменты</div></div>
-          <p class="card-desc">Основные направления, с которыми я работаю в своих проектах:</p>
-          <div class="skills-wrap" id="skills-container"></div>
+  <div class="app">
+    <header class="header">
+      <div class="profile-mini">
+        <div class="avatar" id="avatar">В</div>
+        <div class="profile-title">
+          <h1 id="headerName">Владимир</h1>
+          <p id="headerRole">Привоз вещей из Китая</p>
         </div>
-        <button class="cta-btn" onclick="contactMe()">Связаться со мной в Telegram</button>
+      </div>
+      <div class="header-actions">
+        <button class="icon-btn" id="openContactBtn" title="Написать" aria-label="Написать">✉️</button>
+        <button class="icon-btn" id="openEditorBtn" title="Редактор" aria-label="Редактор">⚙️</button>
+      </div>
+    </header>
+
+    <nav class="tabs" id="tabs">
+      <button class="tab-btn active" data-tab="activities">Чем занимаюсь</button>
+      <button class="tab-btn" data-tab="products">Мои продукты</button>
+      <button class="tab-btn" data-tab="photos">Фото</button>
+      <button class="tab-btn" data-tab="skills">Навыки</button>
+    </nav>
+
+    <main class="content" id="content"></main>
+  </div>
+
+  <!-- Редактор -->
+  <section class="editor" id="editor">
+    <div class="editor-header">
+      <h2>Редактор профиля</h2>
+      <button class="icon-btn" id="closeEditorBtn" aria-label="Закрыть">✕</button>
+    </div>
+    <div class="editor-body">
+      <div class="field"><label>Имя</label><input id="editName" type="text" /></div>
+      <div class="field"><label>Роль / заголовок</label><input id="editRole" type="text" /></div>
+      <div class="field"><label>О себе</label><textarea id="editBio"></textarea></div>
+      <div class="field"><label>Твой Telegram username (без @)</label><input id="editUsername" type="text" /></div>
+      <div class="field"><label>Контакт для запросов (username без @)</label><input id="editContactUsername" type="text" /></div>
+
+      <h3 class="section-title" style="margin-top:18px;">Канал</h3>
+      <div class="field"><label>Ссылка на канал</label><input id="editChannel" type="url" placeholder="https://t.me/..." /></div>
+      <div class="field"><label>Название канала</label><input id="editChannelTitle" type="text" /></div>
+      <div class="field"><label>Описание канала</label><input id="editChannelDesc" type="text" /></div>
+      <div class="field"><label>Аватар канала (URL или ./channel.jpg)</label><input id="editChannelAvatar" type="text" /></div>
+
+      <h3 class="section-title" style="margin-top:18px;">Чем занимаюсь</h3>
+      <div id="activitiesEditor"></div>
+      <button class="btn btn-secondary" id="addActivityBtn" style="width:100%;">+ Добавить занятие</button>
+
+      <h3 class="section-title" style="margin-top:18px;">Мои продукты</h3>
+      <div id="productsEditor"></div>
+      <button class="btn btn-secondary" id="addProductBtn" style="width:100%;">+ Добавить продукт</button>
+
+      <h3 class="section-title" style="margin-top:18px;">Фото</h3>
+      <div id="photosEditor"></div>
+      <button class="btn btn-secondary" id="addPhotoBtn" style="width:100%;">+ Добавить фото</button>
+
+      <h3 class="section-title" style="margin-top:18px;">Навыки (строка «Название: 90%, ...»)</h3>
+      <div class="field"><textarea id="editSkills"></textarea></div>
+
+      <div class="editor-actions">
+        <button class="btn btn-primary" id="saveBtn">Применить</button>
+        <button class="btn btn-secondary" id="exportBtn">Экспорт DEFAULT_DATA</button>
+        <button class="btn btn-danger" id="resetBtn">Сброс</button>
+      </div>
+
+      <div class="field" id="exportWrap" style="display:none;">
+        <label>Готовый DEFAULT_DATA — скопируй и замени блок в коде</label>
+        <textarea class="export-box" id="exportArea" readonly></textarea>
+        <button class="btn btn-primary" id="copyExportBtn" style="width:100%; margin-top:8px;">Скопировать</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Модалка запроса переписки -->
+  <div class="modal" id="contactModal">
+    <div class="modal-box">
+      <h2>Запрос на переписку</h2>
+      <div class="field"><label>Ваше имя</label><input id="reqName" type="text" /></div>
+      <div class="field"><label>Контакт (Telegram / телефон)</label><input id="reqContact" type="text" /></div>
+      <div class="field"><label>Сообщение</label><textarea id="reqMessage"></textarea></div>
+      <div class="editor-actions" style="margin-bottom:0;">
+        <button class="btn btn-primary" id="sendRequestBtn">Отправить</button>
+        <button class="btn btn-secondary" id="cancelRequestBtn">Отмена</button>
       </div>
     </div>
   </div>
 
+  <div class="toast" id="toast"></div>
+
   <script>
-    // =========================================================================
-    // ТВОЯ БАЗА ДАННЫХ (МЕНЯЙ ЗДЕСЬ, ЧТОБЫ ВИДЕЛИ ВСЕ ПОЛЬЗОВАТЕЛИ)
-    // =========================================================================
+    // ================= DEFAULT_DATA =================
     const DEFAULT_DATA = {
       name: "Владимир",
-      tagline: "Разработка • Автомобили • Цифровые продукты",
-      avatarUrl: "", // Укажи имя файла (например "avatar.jpg") или прямую ссылку https://...
-      
+      role: "Привоз вещей из Китая",
+      bio: "Мне 18 лет. Занимаюсь привозом вещей из Китая: одежда, гаджеты, аксессуары. Люблю игры.",
+      username: "zoooooom2",
+      contactUsername: "zoooooom2",
+      channel: "https://t.me/zoooooom2",
+      channelTitle: "Мой Telegram-канал",
+      channelDesc: "Заказы из Китая, новинки и обновления",
+      channelAvatar: "./channel.jpg",
+      activities: [
+        { title: "Привоз вещей из Китая", description: "Помогаю заказать и привезти товары из Китая: подбор, выкуп, проверка качества, доставка." },
+        { title: "Игры", description: "Люблю игры, слежу за новинками, иногда играю со зрителями." }
+      ],
+      products: [
+        { title: "Заказ товаров из Китая", description: "Подбор товара, выкуп, проверка и доставка.", price: "по запросу", link: "https://t.me/zoooooom2" },
+        { title: "Игровые аксессуары", description: "Привоз игровых девайсов и аксессуаров из Китая.", price: "от 500 ₽", link: "https://t.me/zoooooom2" }
+      ],
+      photos: [
+        { url: "https://picsum.photos/seed/china1/600/400", caption: "Пример фото товара", pinned: true },
+        { url: "https://picsum.photos/seed/china2/600/400", caption: "Упаковка и отправка", pinned: false }
+      ],
+      skills: [
+        { name: "Поиск товаров в Китае", level: "95%" },
+        { name: "Проверка качества", level: "90%" },
+        { name: "Логистика и доставка", level: "85%" },
+        { name: "Игры", level: "80%" }
+      ]
+    };
+
+    const STORAGE_KEY = "tg_visit_card_v4";
+
+    // ================= TELEGRAM =================
+    const tg = (window.Telegram && window.Telegram.WebApp) ? window.Telegram.WebApp : null;
+
+    function initTelegram() {
+      if (!tg) return;
+      try {
+        tg.ready();
+        tg.expand();
+        if (typeof tg.disableVerticalSwipes === "function") tg.disableVerticalSwipes();
+        if (tg.setHeaderColor) tg.setHeaderColor("#0f172a");
+        if (tg.setBackgroundColor) tg.setBackgroundColor("#0f172a");
+      } catch (e) { console.warn("TG init:", e); }
+    }
+
+    function haptic(type = "light") {
+      try { if (tg && tg.HapticFeedback) tg.HapticFeedback.impactOccurred(type); } catch (e) {}
+    }
+
+    function openTgLink(url) {
+      try {
+        if (tg && typeof tg.openTelegramLink === "function" && url.includes("t.me")) {
+          tg.openTelegramLink(url); return;
+        }
+        if (tg && typeof tg.openLink === "function") { tg.openLink(url); return; }
+        window.open(url, "_blank");
+      } catch (e) { window.open(url, "_blank"); }
+    }
+
+    // ================= STATE =================
+    let state = loadData();
+    let activeTab = "activities";
+
+    function clone(obj) { return JSON.parse(JSON.stringify(obj)); }
+
+    function loadData() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) return mergeData(JSON.parse(raw));
+      } catch (e) {}
+      return clone(DEFAULT_DATA);
+    }
+
+    function mergeData(src) {
+      const base = clone(DEFAULT_DATA);
+      const out = clone(base);
+      ["name","role","bio","username","contactUsername","channel","channelTitle","channelDesc","channelAvatar"]
+        .forEach(k => { if (typeof src[k] === "string") out[k] = src[k]; });
+      ["activities","products","photos","skills"].forEach(k => {
+        if (Array.isArray(src[k])) out[k] = src[k];
+      });
+      return out;
+    }
+
+    function saveToStorage() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+    }
+
+    // ================= RENDER =================
+    const contentEl = document.getElementById("content");
+    const headerNameEl = document.getElementById("headerName");
+    const headerRoleEl = document.getElementById("headerRole");
+    const avatarEl = document.getElementById("avatar");
+
+    function escapeHtml(str) {
+      return String(str ?? "")
+        .replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")
+        .replace(/"/g,"&quot;").replace(/'/g,"&#039;");
+    }
+
+    function renderHeader() {
+      headerNameEl.textContent = state.name || "Без имени";
+      headerR
