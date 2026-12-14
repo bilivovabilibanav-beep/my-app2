@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Обо мне | Telegram Mini App</title>
+  <script src="https://telegram.org"></script>
+  <style>
+    :root {
+      --bg-color: #0b0f19;
+      --card-bg: rgba(255, 255, 255, 0.05);
+      --card-border: rgba(255, 255, 255, 0.12);
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --accent-1: #38bdf8;
+      --accent-2: #818cf8;
+      --accent-glow: rgba(56, 189, 248, 0.35);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg-color);
+      color: var(--text-main);
+      min-height: 100vh;
+      overflow-x: hidden;
+      padding: 20px 16px 50px;
+      position: relative;
+    }
+
+    #bg-canvas { position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; }
+
+    .glow-orb {
+      position: fixed; border-radius: 50%; filter: blur(80px); z-index: 0; opacity: 0.45;
+      animation: floatOrb 10s ease-in-out infinite alternate; pointer-events: none;
+    }
+    .orb-1 { width: 240px; height: 240px; background: var(--accent-1); top: -60px; left: -60px; }
+    .orb-2 { width: 280px; height: 280px; background: var(--accent-2); bottom: -80px; right: -80px; animation-delay: -5s; }
+
+    @keyframes floatOrb {
+      0% { transform: translate(0, 0) scale(1); }
+      100% { transform: translate(30px, 40px) scale(1.15); }
+    }
+
+    .container { position: relative; z-index: 1; max-width: 480px; margin: 0 auto; }
+
+    /* Шапка профиля */
+    .profile-header { text-align: center; margin-bottom: 22px; animation: fadeUp 0.6s ease forwards; position: relative; }
+
+    .edit-toggle {
+      position: absolute; top: 0; right: 0;
+      background: rgba(255,255,255,0.08); border: 1px solid var(--card-border);
+      color: var(--text-muted); border-radius: 10px; padding: 6px 10px; font-size: 12px; cursor: pointer;
+    }
+
+    .avatar-ring {
+      width: 96px; height: 96px; margin: 0 auto 12px; border-radius: 50%; padding: 3px;
+      background: linear-gradient(135deg, var(--accent-1), var(--accent-2));
+      box-shadow: 0 0 25px var(--accent-glow);
+    }
+
+    .avatar-inner {
+      width: 100%; height: 100%; border-radius: 50%; background: #131b2e;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 36px; font-weight: 700; overflow: hidden;
+    }
+
+    .avatar-inner img { width: 100%; height: 100%; object-fit: cover; }
+
+    .name { font-size: 24px; font-weight: 800; margin-bottom: 4px; }
+    .tagline { font-size: 14px; color: var(--accent-1); font-weight: 500; }
+
+    /* Табы */
+    .tabs {
+      display: flex; background: rgba(255, 255, 255, 0.04); border: 1px solid var(--card-border);
+      border-radius: 14px; padding: 4px; margin-bottom: 18px; backdrop-filter: blur(12px);
+    }
+
+    .tab-btn {
+      flex: 1; padding: 10px 6px; border: none; background: transparent;
+      color: var(--text-muted); font-size: 13px; font-weight: 600; border-radius: 10px; cursor: pointer; transition: 0.25s;
+    }
+
+    .tab-btn.active {
+      background: linear-gradient(135deg, var(--accent-1), var(--accent-2));
+      color: #0b0f19; box-shadow: 0 4px 15px var(--accent-glow);
+    }
+
+    .tab-content { display: none; animation: fadeScale 0.35s ease forwards; }
+    .tab-content.active { display: block; }
+
+    @keyframes fadeUp { from { opacity: 0; transform: translateY(15px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes fadeScale { from { opacity: 0; transform: scale(0.97); } to { opacity: 1; transform: scale(1); } }
+
+    /* Карточки */
+    .card {
+      background: var(--card-bg); border: 1px solid var(--card-border);
+      border-radius: 18px; padding: 16px; margin-bottom: 14px; backdrop-filter: blur(14px);
+    }
+
+    .card-img {
+      width: 100%; height: 150px; object-fit: cover; border-radius: 12px;
+      margin-bottom: 12px; border: 1px solid rgba(255,255,255,0.08);
+    }
+
+    .card-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; gap: 8px; }
+    .card-title { font-size: 16px; font-weight: 700; }
+    .badge {
+      font-size: 11px; font-weight: 600; padding: 3px 8px; border-radius: 20px; white-space: nowrap;
+      background: rgba(56, 189, 248, 0.15); color: var(--accent-1); border: 1px solid rgba(56, 189, 248, 0.3);
+    }
+    .card-desc { font-size: 13.5px; line-height: 1.5; color: var(--text-muted); }
+
+    .skills-wrap { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+    .skill-chip {
+      font-size: 12px; padding: 6px 12px; border-radius: 10px;
+      background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .cta-btn {
+      width: 100%; margin-top: 12px; padding: 14px; border: none; border-radius: 14px;
+      background: linear-gradient(135deg, var(--accent-1), var(--accent-2));
+      color: #0b0f19; font-size: 15px; font-weight: 700; cursor: pointer;
+      box-shadow: 0 6px 20px var(--accent-glow);
+    }
+
+    /* Панель редактирования */
+    .editor-panel { display: none; }
+    .editor-panel.open { display: block; }
+    .input-group { margin-bottom: 12px; }
+    .input-group label { display: block; font-size: 12px; color: var(--text-muted); margin-bottom: 4px; }
+    .input-group input, .input-group textarea {
+      width: 100%; padding: 10px; border-radius: 10px; border: 1px solid var(--card-border);
+      background: rgba(0,0,0,0.35); color: #fff; font-size: 13px; font-family: inherit;
+    }
+    .btn-secondary {
+      width: 100%; padding: 11px; border-radius: 12px; border: 1px solid var(--accent-1);
+      background: rgba(56, 189, 248, 0.12); color: var(--accent-1); font-weight: 600; cursor: pointer; margin-top: 8px;
+    }
+  </style>
+</head>
+<body>
+  <div class="glow-orb orb-1"></div>
+  <div class="glow-orb orb-2"></div>
+  <canvas id="bg-canvas"></canvas>
+
+  <div class="container">
+    <!-- Шапка -->
+    <div class="profile-header">
+      <button class="edit-toggle" onclick="toggleEditor()">✏️ Ред.</button>
+      <div class="avatar-ring">
+        <div class="avatar-inner" id="avatar-box">В</div>
+      </div>
+      <h1 class="name" id="user-name">Владимир</h1>
+      <p class="tagline" id="user-tagline">Разработка • Автомобили • Цифровые продукты</p>
+    </div>
+
+    <!-- Режим редактора (скрыт по умолчанию) -->
+    <div id="editor-panel" class="card editor-panel">
+      <div class="card-header"><div class="card-title">⚙️ Настройка профиля и базы</div></div>
+      <div class="input-group">
+        <label>Имя</label>
+        <input type="text" id="edit-name" />
+      </div>
+      <div class="input-group">
+        <label>Подзаголовок (слоган)</label>
+        <input type="text" id="edit-tagline" />
+      </div>
+      <div class="input-group">
+        <label>Фото аватара (файл с устройства или ссылка)</label>
+        <input type="file" id="edit-avatar-file" accept="image/*" onchange="handleAvatarUpload(event)" />
+      </div>
+      <div class="input-group">
+        <label>Ваш @username в Telegram (без @)</label>
+        <input type="text" id="edit-telegram" placeholder="например: durov" />
+      </div>
+      <hr style="border-color: rgba(255,255,255,0.1); margin: 14px 0;">
+      <div class="card-title" style="margin-bottom: 8px;">➕ Добавить новый продукт</div>
+      <div class="input-group">
+        <label>Название продукта</label>
+        <input type="text" id="new-prod-title" placeholder="Например: Сайт-визитка" />
+      </div>
+      <div class="input-group">
+        <label>Бейдж (метка)</label>
+        <input type="text" id="new-prod-badge" placeholder="Например: Новинка" />
+      </div>
+      <div class="input-group">
+        <label>Описание</label>
+        <textarea id="new-prod-desc" rows="2" placeholder="Краткое описание проекта..."></textarea>
+      </div>
+      <div class="input-group">
+        <label>Картинка продукта (необязательно)</label>
+        <input type="file" id="new-prod-img" accept="image/*" />
+      </div>
+      <button class="btn-secondary" onclick="addProduct()">+ Добавить продукт в список</button>
+      <button class="cta-btn" onclick="saveAndCloseEditor()">Сохранить локально</button>
+      <button class="btn-secondary" onclick="exportCodeData()">📋 Скопировать код базы для GitHub</button>
+    </div>
+
+    <!-- Основной интерфейс -->
+    <div id="main-view">
+      <div class="tabs">
+        <button class="tab-btn active" onclick="switchTab('about', this)">Чем занимаюсь</button>
+        <button class="tab-btn" onclick="switchTab('products', this)">Мои продукты</button>
+        <button class="tab-btn" onclick="switchTab('stack', this)">Навыки</button>
+      </div>
+
+      <div id="tab-about" class="tab-content active"></div>
+      <div id="tab-products" class="tab-content"></div>
+
+      <div id="tab-stack" class="tab-content">
+        <div class="card">
+          <div class="card-header"><div class="card-title">🛠 Технологии и инструменты</div></div>
+          <p class="card-desc">Основные направления, с которыми я работаю в своих проектах:</p>
+          <div class="skills-wrap" id="skills-container"></div>
+        </div>
+        <button class="cta-btn" onclick="contactMe()">Связаться со мной в Telegram</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // ТВОЯ БАЗА ДАННЫХ (МЕНЯЙ ЗДЕСЬ, ЧТОБЫ ВИДЕЛИ ВСЕ ПОЛЬЗОВАТЕЛИ)
+    // =========================================================================
+    const DEFAULT_DATA = {
+      name: "Владимир",
+      tagline: "Разработка • Автомобили • Цифровые продукты",
+      avatarUrl: "", // Укажи имя файла (например "avatar.jpg") или прямую ссылку https://...
+      
